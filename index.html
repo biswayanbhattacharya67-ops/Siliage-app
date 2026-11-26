@@ -477,7 +477,8 @@ th:last-child,td:last-child{padding-left:4px}
   };
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
 })();
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+if(!window.NATIVE&&'serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script>
 /* ============ constants ============ */
@@ -571,7 +572,7 @@ async function savePhoto(id,data){photoCache[id]=data;try{await window.storage.s
 async function delPhoto(id){delete photoCache[id];try{await window.storage.delete('photo:'+id,false);}catch(e){}}
 async function loadPhoto(id){if(id in photoCache) return photoCache[id];try{const r=await window.storage.get('photo:'+id,false);photoCache[id]=r?r.value:null;}catch(e){photoCache[id]=null;}return photoCache[id];}
 
-function defaults(){return {v:1,fragrances:[],wears:[],wishlist:[],settings:{name:'',currency:'\u00a3',testLen:20,spraysPerWear:4,weatherAuto:true,customOcc:[],customFeel:[],remind:{price:true,stalled:true,morning:false},since:Date.now(),apiKey:'',aiModel:'claude-haiku-5-5'}};}
+function defaults(){return {v:1,fragrances:[],wears:[],wishlist:[],settings:{name:'',currency:'\u00a3',testLen:20,spraysPerWear:4,weatherAuto:true,customOcc:[],customFeel:[],remind:{price:true,stalled:true,morning:false},since:Date.now(),apiKey:'',aiModel:'claude-haiku-5-5',lastBackup:null}};}
 
 function sample(){
   const d=defaults(); const now=Date.now();
@@ -709,6 +710,7 @@ SCREENS.home=()=>{
     <label class="search">${I.search}<input placeholder="House, fragrance or clone" data-in="homeSearch" aria-label="Search"></label>
     <button class="ib" data-act="newFragrance" aria-label="Add fragrance">${I.plus}</button>
   </div>
+  ${f.length&&(!D.settings.lastBackup||Date.now()-D.settings.lastBackup>7*DAY)?`<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px"><span style="flex:1;font-size:13px">${D.settings.lastBackup?'Last Drive backup '+agoTxt(D.settings.lastBackup)+'.':'Your collection isn\u2019t backed up yet.'}</span><button class="btn small main" data-act="exportJson">Back up</button></div>`:''}
   ${f.length?'':`<div class="card"><h2>Start your shelf</h2><p class="sub" style="margin-top:6px">Add your first bottle with the + button, or load a sample collection to look around.</p><div class="row2" style="margin-top:14px"><button class="btn main" data-act="newFragrance">Add a bottle</button><button class="btn" data-act="loadSample">Load sample</button></div></div>`}
   <section class="card">
     <div class="head"><h2>Your collection</h2><button class="go" data-act="nav" data-to="shelf" aria-label="Open your shelf">${I.chev}</button></div>
@@ -1060,12 +1062,12 @@ SCREENS.profile=()=>{
   <p class="grph">Your data</p>
   <div class="grp">
     <button class="prow" data-act="exportCsv"><span class="t"><b>Export collection</b><small>Spreadsheet of bottles with wears and prices</small></span>${I.chev.replace('<svg','<svg width="16" height="16"')}</button>
-    <button class="prow" data-act="exportJson"><span class="t"><b>Back up everything</b><small>One file you can restore later</small></span>${I.chev.replace('<svg','<svg width="16" height="16"')}</button>
-    <label class="prow"><span class="t"><b>Restore from a backup</b></span>${I.chev.replace('<svg','<svg width="16" height="16"')}<input type="file" accept="application/json,.json" data-ch="importJson"></label>
+    <button class="prow" data-act="exportJson"><span class="t"><b>Back up to Google Drive</b><small>${D.settings.lastBackup?'Last backup '+agoTxt(D.settings.lastBackup)+'. Includes photos.':'Saves everything, photos included. Pick Drive when asked.'}</small></span>${I.chev.replace('<svg','<svg width="16" height="16"')}</button>
+    <label class="prow"><span class="t"><b>Restore from Drive</b><small>Pick your latest sillage-backup file</small></span>${I.chev.replace('<svg','<svg width="16" height="16"')}<input type="file" accept="application/json,.json" data-ch="importJson"></label>
     ${D.sample?`<button class="prow danger" data-act="clearSample"><span class="t"><b>Remove sample collection</b><small>Start with an empty shelf</small></span></button>`:`<button class="prow" data-act="loadSample"><span class="t"><b>Load sample collection</b><small>Replaces what\u2019s here</small></span></button>`}
     <button class="prow danger" data-act="eraseAll"><span class="t"><b>Erase all data</b></span></button>
   </div>
-  <p class="sub" style="text-align:center;margin-top:18px">Version 1.1, works offline</p>`;
+  <p class="sub" style="text-align:center;margin-top:18px">Version 1.2${window.NATIVE?', Android app':''}, works offline</p>`;
 };
 
 /* ---------- FORM (add / edit) ---------- */
@@ -1382,6 +1384,32 @@ Do not include the perfume itself. Reply with ONLY a JSON array, no other text, 
 function compress(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const m=720,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.78));};img.onerror=rej;img.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
 
 /* ============ exports ============ */
+async function shareFile(name,text,type,title){
+  if(window.NATIVE){
+    const P=window.Capacitor.Plugins;
+    const w=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+    await P.Share.share({title,text:title,files:[w.uri],dialogTitle:'Save to Google Drive'});
+    return true;
+  }
+  const file=new File([text],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return true;}
+  download(name,text,type);return false;
+}
+async function fullBackup(){
+  const c=JSON.parse(JSON.stringify(D)); c.settings.apiKey='';
+  c.photos={};
+  for(const f of D.fragrances){ if(f.hasPhoto){ const ph=await loadPhoto(f.id); if(ph) c.photos[f.id]=ph; } }
+  c.backupAt=Date.now();
+  return JSON.stringify(c);
+}
+async function backupToDrive(){
+  try{
+    const name='sillage-backup-'+new Date().toLocaleDateString('en-CA')+'.json';
+    const shared=await shareFile(name,await fullBackup(),'application/json','Sillage backup');
+    D.settings.lastBackup=Date.now();save();render();
+    toast(shared?'Pick Google Drive in the list to save it there.':'Backup downloaded. Upload it to your Drive folder.');
+  }catch(e){ if(!/cancel|abort/i.test(String(e&&(e.message||e)))) toast('Backup couldn\u2019t be made: '+(e.message||e)); }
+}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 function csv(){
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
@@ -1522,8 +1550,8 @@ const A={
   toggleSet:el=>{const k=el.dataset.k;D.settings[k]=!D.settings[k];save();render();if(k==='weatherAuto'&&D.settings[k]) fetchWeather();},
   toggleRemind:el=>{const k=el.dataset.k;D.settings.remind[k]=!D.settings.remind[k];save();render();},
   testAI:async()=>{const st=$('#aiStatus');st.textContent='Checking\u2026';try{const t=await askClaude('Reply with the single word OK.');st.textContent=/ok/i.test(t)?'Connected. AI suggestions are on.':'Connected.';}catch(e){st.textContent=aiError(e);}},
-  exportCsv:()=>{download('my-fragrances.csv',csv(),'text/csv');toast('Spreadsheet downloaded.');},
-  exportJson:()=>{const c=JSON.parse(JSON.stringify(D));c.settings.apiKey='';download('sillage-backup.json',JSON.stringify(c),'application/json');toast('Backup downloaded. Photos aren\u2019t included.');}
+  exportCsv:async()=>{try{await shareFile('my-fragrances.csv',csv(),'text/csv','Sillage collection');}catch(e){}},
+  exportJson:()=>backupToDrive()
 };
 
 /* inputs */
@@ -1554,7 +1582,7 @@ const CH={
   wDate:el=>{if(el.value) S.wear.date=el.value;renderLayer();},
   wsSize:el=>{S.wishSheet.size=el.value;},
   importJson:async el=>{const file=el.files&&el.files[0];if(!file) return;try{const d=JSON.parse(await file.text());if(!d||!Array.isArray(d.fragrances)) throw 0;
-    ask('Restore this backup?','It replaces everything currently in the app.','Restore',()=>{const key=D.settings.apiKey;D=Object.assign(defaults(),d);D.settings=Object.assign(defaults().settings,d.settings||{});if(!D.settings.apiKey) D.settings.apiKey=key;save();tabTo('home');toast('Backup restored.');});}catch(e){toast('That file isn\u2019t a Sillage backup.');}}
+    ask('Restore this backup?','It replaces everything currently in the app.','Restore',async()=>{const key=D.settings.apiKey;const ph=d.photos||{};delete d.photos;for(const id in ph) await savePhoto(id,ph[id]);D=Object.assign(defaults(),d);D.settings=Object.assign(defaults().settings,d.settings||{});if(!D.settings.apiKey) D.settings.apiKey=key;save();tabTo('home');toast('Backup restored.');});}catch(e){toast('That file isn\u2019t a Sillage backup.');}}
 };
 
 /* ============ global listeners ============ */

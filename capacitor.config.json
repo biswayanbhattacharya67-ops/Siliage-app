@@ -1,0 +1,7 @@
+{
+  "appId": "com.biswayan.sillage",
+  "appName": "Sillage",
+  "webDir": "www",
+  "backgroundColor": "#171215",
+  "android": { "allowMixedContent": false }
+}
