@@ -3,5 +3,13 @@
   "appName": "Sillage",
   "webDir": "www",
   "backgroundColor": "#171215",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_sillage",
+      "iconColor": "#C8975A"
+    }
+  }
 }
