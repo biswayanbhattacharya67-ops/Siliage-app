@@ -1,6 +1,6 @@
 {
   "name": "sillage",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Sillage fragrance shelf, Android app",
   "scripts": {
@@ -12,7 +12,9 @@
     "@capacitor/filesystem": "8.1.5",
     "@capacitor/share": "8.0.3",
     "@capacitor/app": "8.1.2",
-    "@capacitor/haptics": "8.0.2"
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capgo/capacitor-native-biometric": "8.9.3"
   },
   "devDependencies": {
     "@capacitor/assets": "4.0.0",
