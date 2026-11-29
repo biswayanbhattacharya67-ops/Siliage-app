@@ -1379,6 +1379,15 @@ body.dkhide .dock{translate:0 calc(100% + 30px)}body.dkhide .wearb.fab{translate
 .dock.swiping,.dock.swipeok{transition:none!important}
 .dktip{position:absolute;left:50%;top:-40px;translate:-50% 0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.08);animation:dkpop .3s ease-out .6s both}
 .dktip svg{width:14px;height:14px;fill:none;stroke:var(--tan);stroke-width:2}body.dkhide .dktip,.dock.dkopen .dktip{display:none}
+.mwhen .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -2px 8px;padding:2px}.mwhen .chips.scroll::-webkit-scrollbar{display:none}.mwhen .chip{flex:none;padding:6px 11px;font-size:13px}.mwhen label+.chips{margin-top:4px}
+.mwh{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tan);margin-top:2px;font-style:normal}.mwh svg{fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.memo .chip.emo{display:inline-flex;align-items:center;gap:5px}.memo .chip.emo span{font-size:16px;line-height:1}
+.chip.add{border-style:dashed;color:var(--tan);flex:none}.moa{display:flex;gap:8px;margin:2px 0 8px}.moa .inp{flex:1;min-width:0}
+.mnote2{display:flex;gap:6px;align-items:center;margin-top:8px}.mnote2 .inp{flex:1;min-width:0}.mnadd,.mbcadd{display:block;margin:6px 0 0;padding:4px 0;text-align:left}
+.mbc label{display:flex;justify-content:space-between;align-items:center}.mbc .lnk{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;padding:0}
+.mbcg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.mbcg .mfg{margin:0}
+.memob{display:inline-block;align-self:flex-start;width:max-content;max-width:100%;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--page);border:1px solid var(--line);margin:4px 6px 0 0;font-style:normal}
+.mbcl{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;font-style:normal}.mbcl b{color:var(--ink);font-weight:600}
 .dke{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dke .pill{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--tan-low);color:var(--tan)}.dke .pill svg{width:18px;height:18px}.dke select{flex:1}.dke .ib[disabled]{opacity:.35}
 .dkcomp{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:16px}.dkcomp .t{flex:1;display:grid}.dkcomp small{color:var(--muted);font-size:12px}.dkcomp input{width:22px;height:22px;accent-color:var(--tan)}
 body.fabon .dock{left:calc(50% - 32px)!important;width:min(392px,calc(100% - 88px))!important}
@@ -2134,7 +2143,9 @@ function normalizeData(d){
     if(m.type==='top'||m.type==='house'){m.themes=arr(m.themes);m.ntags=arr(m.ntags);m.hm=(Array.isArray(m.hm)?m.hm:[]).map(row);m.rows=(Array.isArray(m.rows)?m.rows:[]).map(row);}
     if(m.type==='top'){if(!['ranked','unranked','tiers'].includes(m.shape)) m.shape='ranked';m.tiers=Array.isArray(m.tiers)&&m.tiers.length?m.tiers.map(x=>str(x)||'Tier'):['S','A','B','C'];m.secs=arr(m.secs);m.of=m.of==='houses'?'houses':'perfumes';m.rows.forEach(r=>{r.tier=Math.max(0,Math.min(m.tiers.length-1,Math.round(+r.tier||0)));});}
     if(m.type==='house'){if(!['ranked','reviewed','set'].includes(m.shape)) m.shape='ranked';m.house=str(m.house);m.note=str(m.note);m.line=str(m.line);m.soon=(Array.isArray(m.soon)?m.soon:[]).map(row);}
-    if(m.type==='review') m.items.forEach(it=>{it.tags=arr(it.tags);});
+    const fixR=it=>{if(!it||typeof it!=='object') return;['se','oc','more'].forEach(k=>{if(it[k]!=null) it[k]=arr(it[k]).filter(x=>typeof x==='string');});if(it.bc!=null&&(typeof it.bc!=='object'||Array.isArray(it.bc))) it.bc={};if(it.emo&&!['no','meh','ok','nice','must'].includes(it.emo)) it.emo='';};
+    [m.items,m.rows,m.hm,m.parts,m.og&&[m.og],...(m.houses||[]).map(g=>g&&g.items)].forEach(L=>Array.isArray(L)&&L.forEach(fixR));
+    if(m.type==='review') m.items.forEach(it=>{it.tags=arr(it.tags);if(it.tags.length){const SEA=['Spring','Summer','Fall','Autumn','Winter','Monsoon','All year'];it.se=arr(it.se);it.oc=arr(it.oc);it.tags.forEach(t=>{const v=t==='Date night'?'Date':t==='Autumn'?'Fall':t;const k=SEA.includes(v)?'se':'oc';if(!it[k].includes(v)) it[k].push(v);});it.tags=[];}});
   });
   try{sgMigrate(d);}catch(x){}
   d.houseInfo=d.houseInfo&&typeof d.houseInfo==='object'&&!Array.isArray(d.houseInfo)?d.houseInfo:{};
@@ -2372,6 +2383,7 @@ function dockSet(open,quiet){
   const h=d.querySelector('.dkh');h.setAttribute('aria-expanded',S.dockX);h.setAttribute('aria-label',(S.dockX?'Show fewer':'Show more')+' shortcuts');
   if(!quiet) haptic(S.dockX?'medium':'light');
 }
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='moa_in'){e.preventDefault();const b=document.querySelector('[data-act="memOccGo"]');if(b) A.memOccGo(b);}});
 (function(){let d=null,y0=0,x0=0,dy=0,lock=null,pid=null;const TH=34;
   const end=ok=>{if(!d) return;const el=d;d=null;el.classList.remove('swiping','swipeok');el.style.translate='';if(ok){haptic('medium');D.settings.swipeTip=3;save();openWear();}};
   document.addEventListener('pointerdown',e=>{const el=e.target.closest('.dock');if(!el||S.dockX||S.dkPop||D.settings.dockFab||['blind','duel'].includes(S.screen)||(e.pointerType==='mouse'&&e.button!==0)) return;d=el;y0=e.clientY;x0=e.clientX;dy=0;lock=null;pid=e.pointerId;},true);
@@ -3387,7 +3399,7 @@ SCREENS.memview=()=>{
   const m=memList().find(x=>x.id===S.params.id);if(!m) return `<div class="bar"><button class="ib" data-act="back" aria-label="Back">${I.back}</button><h1>Memory</h1></div><p class="empty">This memory was deleted.</p>`;
   const t=memT(m.type),all=memRows(m),rows=all.filter(memFilled),mode=m.mode||'war';
   const line=(r,i)=>{const own=memOnShelf(r),wish=memOnWish(r),many=m.type==='review'&&revItems(m).length>1;
-    return `<div class="mrw ${r.win?'win':''}"><span class="mn ${r.hm?'hmn':''} ${r.tierN?'tn':''}">${r.tag?esc(r.tag):r.rank?r.rank:r.hm?'HM':r.up?'⏳':r.tierN?esc(r.tierN.length<=2?r.tierN:r.tierN[0]):'•'}</span><span class="t"><b>${esc(r.f)}</b><small>${esc(r.h||'')}${r.cf?` · ${esc(relTxt(r))}`:''}</small>${memBadges(m,r)}${r.note?`<em>${esc(r.note)}</em>`:''}${many&&(r.notes||[]).length?`<small>Notes: ${r.notes.map(esc).join(', ')}</small>`:''}
+    return `<div class="mrw ${r.win?'win':''}"><span class="mn ${r.hm?'hmn':''} ${r.tierN?'tn':''}">${r.tag?esc(r.tag):r.rank?r.rank:r.hm?'HM':r.up?'⏳':r.tierN?esc(r.tierN.length<=2?r.tierN:r.tierN[0]):'•'}</span><span class="t"><b>${esc(r.f)}</b><small>${esc(r.h||'')}${r.cf?` · ${esc(relTxt(r))}`:''}</small>${memWhen(r)}${memExtra(r)}${memBadges(m,r)}${memNotesOf(r).map(t=>`<em>${esc(t)}</em>`).join('')}${many&&(r.notes||[]).length?`<small>Notes: ${r.notes.map(esc).join(', ')}</small>`:''}
       ${r.win?'<span class="wtag">Winner</span>':''}</span>${many&&r.r?`<span class="mrsc">${fmt(r.r)}<small>/${r.scale||10}</small></span>`:''}
       ${own?`<button class="mstat own" data-act="open" data-id="${own.id}">${I.check}Shelf</button>`:wish?`<span class="mstat wl">${I.heart}Wishlist</span>`:r.tag==='OG'&&m.type==='clonewar'?'':`<button class="mstat add" data-act="memWish" data-id="${m.id}" data-i="${i}">${I.heart}Wish</button>`}</div>`;};
   const idx=r=>rows.indexOf(r);let grouped='';
@@ -3440,9 +3452,31 @@ function memRowFields(r,path,o={}){
     ${o.tierSel?`<div class="mfg half"><label>Tier</label><select class="inp" data-ch="memSel" data-p="${path}.tier" data-num="1" data-rr="1">${o.tierSel.map((t,i)=>`<option value="${i}" ${(r.tier||0)===i?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`:''}
     ${o.vsRow&&VS?`<div class="mfg"><label>${esc(VS.n)}</label>${vsChips(VS,r,path)}</div>`:''}
     ${CF.map(f=>memFieldInput(r,path,f)).join('')}
-    ${o.noNote?'':`<div class="mfg"><label>Note</label>${fld('note','Optional note')}</div>`}
+    ${memEmoFields(r,path)}
+    ${o.houseOnly?'':memWhenFields(r,path)}
+    ${o.houseOnly?'':memBetterFields(r,path,id)}
+    ${o.noNote?'':memNotesFields(r,path,fld)}
   </div>`;
 }
+function memWhenFields(r,path){['se','oc'].forEach(k=>{if(r[k]!=null&&!Array.isArray(r[k])) r[k]=[];});const ch=(k,v)=>`<button class="chip ${(r[k]||[]).includes(v)?'on':''}" data-act="memRowArr" data-p="${path}.${k}" data-v="${esc(v)}" aria-pressed="${(r[k]||[]).includes(v)}">${esc(v)}</button>`;
+  const SE=[...new Set([...memMoreSeasons(),...(r.se||[]).filter(x=>x!=='All year'),'All year'])],OC=[...new Set([...occMain(),...(D.settings.memOcc||[]),...(r.oc||[])])],oa=S.mem&&S.mem._oa===path;
+  return `<div class="mfg mwhen"><label>Season</label><div class="chips scroll">${SE.map(v=>ch('se',v)).join('')}</div><label>Occasion</label><div class="chips scroll">${OC.map(v=>ch('oc',v)).join('')}<button class="chip add" data-act="memOccNew" data-p="${path}">+ Add</button></div>${oa?`<div class="moa"><input class="inp" id="moa_in" placeholder="New occasion, e.g. Temple, Wedding" autocomplete="off" list="moa_dl" enterkeyhint="done"><datalist id="moa_dl">${OCC_ALL.filter(x=>!OC.includes(x)).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="btn main sm" data-act="memOccGo" data-p="${path}">Add</button></div>`:''}</div>`;}
+const EMO=[['no','🚫','Do not buy'],['meh','😐','Meh'],['ok','🙂','OK'],['nice','😊','Nice to have'],['must','😍','Must have']];
+const emoOf=v=>EMO.find(x=>x[0]===v);
+function memEmoFields(r,path){return `<div class="mfg memo"><label>Worth having?</label><div class="chips">${EMO.map(([v,e,l])=>`<button class="chip emo ${r.emo===v?'on':''}" data-act="memRowSet" data-p="${path}.emo" data-v="${v}" aria-pressed="${r.emo===v}"><span>${e}</span>${l}</button>`).join('')}</div></div>`;}
+function memMoreSeasons(){const L=seasonsList();if(!L.some(x=>same(x,'Monsoon'))&&!((D.settings.hiddenSeason)||[]).includes('Monsoon')){const i=L.findIndex(x=>same(x,'Summer'));L.splice(i<0?L.length:i+1,0,'Monsoon');}return L;}
+function memBetterFields(r,path,id){const b=r.bc||{},on=r.bcOn||b.f||b.h;
+  if(!on) return `<div class="mfg"><button class="more mbcadd" data-act="memRowTog" data-p="${path}.bcOn">+ Another house has a better clone of the original</button></div>`;
+  const f=(k,ph,ac,extra='')=>`<input class="inp" data-in="memIn" data-p="${path}.bc.${k}" value="${esc(b[k]||'')}" placeholder="${ph}" ${ac?`data-ac="${ac}" data-all="1"`:''} autocomplete="off" ${extra}>`;
+  return `<div class="mfg mbc"><label>Better clone by another house <button class="lnk" data-act="memBcOff" data-p="${path}">Remove</button></label>
+    <div class="mbcg"><div class="mfg">${f('h','House','house',`id="${id}_bch"`)}</div><div class="mfg">${f('f','Fragrance','name',`data-house="${id}_bch"`)}</div></div>
+    ${f('why','Why is it better? (optional)')}</div>`;}
+function memNotesFields(r,path,fld){const M=Array.isArray(r.more)?r.more:[];
+  return `<div class="mfg"><label>Note</label>${fld('note','Optional note')}${M.map((t,i)=>`<div class="mnote2"><input class="inp" data-in="memIn" data-p="${path}.more.${i}" value="${esc(t||'')}" placeholder="Another note" autocomplete="off"><button class="ib sm" data-act="memNoteDel" data-p="${path}" data-i="${i}" aria-label="Remove this note">${I.close}</button></div>`).join('')}
+    <button class="more mnadd" data-act="memNoteAdd" data-p="${path}">+ Add another note</button></div>`;}
+function memNotesOf(r){return [r.note,...(Array.isArray(r.more)?r.more:[])].map(t=>String(t||'').trim()).filter(Boolean);}
+function memExtra(r){const e=emoOf(r.emo),b=r.bc||{};return `${e?`<span class="memob">${e[1]} ${e[2]}</span>`:''}${b.f?`<span class="mbcl">Better clone: <b>${esc([b.h,b.f].filter(Boolean).join(' '))}</b>${b.why?` · ${esc(b.why)}`:''}</span>`:''}`;}
+function memWhen(r){const A2=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];const a=[A2(r.se).join(', '),A2(r.oc).join(', ')].filter(Boolean);return a.length?`<span class="mwh">${I.sun?I.sun.replace('<svg','<svg width="12" height="12"'):''}${esc(a.join(' · '))}</span>`:'';}
 function memThemeBlock(m,kind){const on=m.themes||[];const groups=kind==='house'?THEME_G.filter(g=>g[0]!=='Other'):THEME_G;
   return `<span class="flbl" style="margin-top:14px">What's it about? <small>Optional</small></span>
     ${groups.map(([g,L])=>`<div class="mthg"><small>${g}</small><div class="chips">${L.map(v=>`<button class="chip ${on.includes(v)?'on':''}" data-act="memTheme" data-v="${esc(v)}">${v}</button>`).join('')}</div></div>`).join('')}
@@ -3512,7 +3546,7 @@ function memMove(p,from,to){const m=S.mem,a=memGet(m,p);if(!a||to<0||to>=a.lengt
   if(m._sel&&p===memListKey(m)) m._sel=m._sel.map(map);return true;}
 (()=>{let d=null;
   const items=(p,g)=>[...document.querySelectorAll(`#layer [data-drag="${p}"][data-g="${g}"]`)].map(h=>({h,i:+h.dataset.i,el:h.closest('.mitem')})).filter(x=>x.el);
-  document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-drag]');if(!h||!S.mem||(e.pointerType==='mouse'&&e.button!==0)) return;e.preventDefault();
+  document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.mdrag[data-drag]');if(!h||!S.mem||(e.pointerType==='mouse'&&e.button!==0)) return;e.preventDefault();
     const L=items(h.dataset.drag,h.dataset.g),me=L.find(x=>x.h===h);if(!me) return;d={p:h.dataset.drag,L,me,y0:e.clientY,to:me.i,sc:document.querySelector('#layer .sbody'),s0:0};d.s0=d.sc?d.sc.scrollTop:0;me.el.classList.add('mdragging');try{h.setPointerCapture(e.pointerId);}catch(_){}});
   document.addEventListener('pointermove',e=>{if(!d) return;const sc=d.sc;if(sc){const r=sc.getBoundingClientRect();if(e.clientY<r.top+50) sc.scrollTop-=10;else if(e.clientY>r.bottom-50) sc.scrollTop+=10;}
     const dy=e.clientY-d.y0+(sc?sc.scrollTop-d.s0:0);d.me.el.style.transform=`translateY(${dy}px)`;
@@ -3522,7 +3556,7 @@ function memMove(p,from,to){const m=S.mem,a=memGet(m,p);if(!a||to<0||to>=a.lengt
   const end=()=>{if(!d) return;const x=d;d=null;x.me.el.style.transform='';x.me.el.classList.remove('mdragging');x.L.forEach(y=>y.el.classList.remove('mdrop'));
     if(x.to!==x.me.i&&memMove(x.p,x.me.i,x.to)){if(typeof buzz==='function') try{buzz();}catch(_){}memRer();}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
-  document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('[data-drag]');if(!h||!S.mem||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')) return;e.preventDefault();
+  document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.mdrag[data-drag]');if(!h||!S.mem||(e.key!=='ArrowUp'&&e.key!=='ArrowDown')) return;e.preventDefault();
     const L=items(h.dataset.drag,h.dataset.g),k=L.findIndex(x=>x.h===h),nb=L[k+(e.key==='ArrowUp'?-1:1)];if(!nb) return;
     if(memMove(h.dataset.drag,+h.dataset.i,nb.i)){memRer(`[data-drag="${h.dataset.drag}"][data-i="${nb.i}"]`);}});
 })();
@@ -3637,7 +3671,7 @@ function memEdHtml(){
       <span class="flbl" style="margin-top:12px">Rating</span>
       <div class="two"><div class="field" style="margin-top:0;flex:1.2"><select class="inp" data-ch="memScale" data-i="${ii}">${[['10','Out of 10'],['5','Out of 5'],['','No rating']].map(([v,l])=>`<option value="${v}" ${String(it.scale??'10')===v?'selected':''}>${l}</option>`).join('')}</select></div>
         ${it.scale!==''?`<div class="field" style="margin-top:0"><select class="inp" data-ch="memRate" data-i="${ii}"><option value="">Score</option>${(it.scale==='5'?[1,1.5,2,2.5,3,3.5,4,4.5,5]:[1,2,3,4,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10]).map(v=>`<option value="${v}" ${+it.r===v?'selected':''}>${fmt(v)}/${it.scale||10}</option>`).join('')}</select></div>`:''}</div>
-      <span class="flbl" style="margin-top:12px">Good for <small>Optional</small></span><div class="chips">${REV_TAGS.map(v=>`<button class="chip ${(it.tags||[]).includes(v)?'on':''}" data-act="memTagTog" data-p="items.${ii}.tags" data-v="${v}">${v}</button>`).join('')}</div>
+
       <span class="flbl" style="margin-top:12px">Notes they mentioned</span>
       <div class="chips">${(it.notes||[]).map((n,i)=>`<span class="ntag mine">${esc(n)}<button data-act="memNoteRm" data-ii="${ii}" data-i="${i}" aria-label="Remove ${esc(n)}">${I.close}</button></span>`).join('')}<input class="tagin" id="memNoteIn${ii}" data-memnote="${ii}" placeholder="+ Add" aria-label="Add a note"></div>
       <div class="field"><label for="memRN${ii}">Note</label><textarea class="inp" id="memRN${ii}" rows="2" data-in="memIn" data-p="items.${ii}.note" placeholder="What did they say?">${esc(it.note||'')}</textarea></div></div>`).join('')}
@@ -3661,7 +3695,9 @@ function memEdHtml(){
     </div>
     ${m._sel?memBulkHtml(m):`<div class="sfoot"><button class="btn main full" data-act="memSave">${m.id?'Save changes':'Save memory'}</button></div>`}</div>`;
 }
-function memRer(focus){const b=document.querySelector('#layer .sbody'),y=b?b.scrollTop:0;renderLayer();const n=document.querySelector('#layer .sbody');if(n) n.scrollTop=y;if(focus){const f=document.querySelector(focus);if(f) f.focus({preventScroll:true});}}
+function memRer(focus){const b=document.querySelector('#layer .sbody'),y=b?b.scrollTop:0,Q='#layer input,#layer textarea,#layer select',a=document.activeElement,keep=!focus&&a&&a.closest&&a.closest('#layer')&&a.matches(Q)?{id:a.id,i:[...document.querySelectorAll(Q)].indexOf(a),s:a.selectionStart,e:a.selectionEnd}:null;
+  renderLayer();const n=document.querySelector('#layer .sbody');if(n) n.scrollTop=y;if(focus){const f=document.querySelector(focus);if(f) f.focus({preventScroll:true});}
+  else if(keep){const f=(keep.id&&document.getElementById(keep.id))||document.querySelectorAll(Q)[keep.i];if(f){f.focus({preventScroll:true});try{if(keep.s!=null) f.setSelectionRange(keep.s,keep.e);}catch(_){}}}}
 const memGet=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function memSet(o,p,v){const ks=p.split('.'),last=ks.pop(),t=ks.reduce((a,k)=>a[k]==null?(a[k]={}):a[k],o);t[last]=v;}
 function memInit(type){const m=S.mem;m.type=type;
@@ -3730,7 +3766,7 @@ function memMentionItem(x){const m=x.m,t=memT(m.type),r=x.r;const what=memWhat(x
     return `<button class="mfi" data-act="memOpen" data-id="${m.id}" style="--mc:${t.c}">${memTag(m)}
       <b class="mft">${esc(m.title||'Untitled video')}</b><small>@${esc(m.who||'channel')}${m.date?' · '+new Date(m.date+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'}):''}</small>
       <span class="mfw">${what}</span>${x.role==='self'&&r.cf?`<span class="sub" style="margin:0">${esc(relTxt(r).replace(/^./,c=>c.toUpperCase()))}</span>`:''}${x.role==='self'?memBadges(m,Object.assign({},r,{verdict:'',buy:'',pick:false})):''}
-      ${r.note?`<span class="mfn">“${esc(r.note)}”</span>`:''}
+      ${x.role==='self'?memWhen(r)+memExtra(r):''}${memNotesOf(r).map(t=>`<span class="mfn">“${esc(t)}”</span>`).join('')}
       ${m.type==='review'&&x.role==='self'&&(r.notes||[]).length?`<span class="sub" style="margin:0">Notes: ${r.notes.map(esc).join(', ')}</span>`:''}</button>`;}
 function memAllHtml(h,n){const L=memMentions(h,n),self=L.filter(x=>x.role==='self'),orig=L.filter(x=>x.role==='orig');
   if(!L.length) return `<section class="card memlink empty"><div class="head"><h2>${I.memory.replace('<svg','<svg width="18" height="18"')}Memory</h2></div><p class="sub" style="margin-top:6px">No videos mention it yet. When you save a video in Memory that includes it, it shows here.</p></section>`;
@@ -4137,8 +4173,11 @@ function opIndex(){
   F().forEach(f=>{nameOf(f.house,f.name);if(f.isClone&&f.origName) famLink(f.origHouse,f.origName,f.house,f.name,'shelf');});
   D.wishlist.forEach(w=>{nameOf(w.house,w.name);if(w.origName) famLink(w.origHouse,w.origName,w.house,w.name,'wish');});
   memList().forEach(m=>{const T=m.title?`“${m.title}”`:'their video',ttl=m.title||memT(m.type).n;
-    const quote=(o,r)=>{if(!o) return;[r.note,(r.notes||[]).length?'Notes: '+r.notes.join(', '):''].filter(t=>(t||'').trim()).forEach(t=>{if(!o.quotes.includes(t.trim())) o.quotes.push(t.trim());});};
+    const quote=(o,r)=>{if(!o) return;[...memNotesOf(r),(r.notes||[]).length?'Notes: '+r.notes.join(', '):''].filter(t=>(t||'').trim()).forEach(t=>{if(!o.quotes.includes(t.trim())) o.quotes.push(t.trim());});};
     const cvL=(o,r)=>{if(r.cv&&r.cv.w) line(o,r.cv.w,cvTone(r.cv)==='good'?'good':cvTone(r.cv)==='bad'?'bad':'');};
+    {const RR=memRows(m),OGr=RR.find(x=>x.tag==='OG');RR.forEach(r=>{if(!r.f) return;const o=op(m,r.h,r.f),e=emoOf(r.emo);if(o&&e) line(o,`${e[1]} ${e[2]}`,['nice','must'].includes(r.emo)?'good':r.emo==='no'?'bad':'');
+      const b=r.bc||{};if(b.f){const og=r.cf?{h:r.ch,f:r.cf}:OGr&&OGr!==r&&OGr.f?{h:OGr.h,f:OGr.f}:{h:r.h,f:r.f};if(og.f&&!(same(og.f,b.f)&&same(og.h||'',b.h||''))) famLink(og.h,og.f,b.h,b.f,'mem');
+        if(o) line(o,`${[b.h,b.f].filter(Boolean).join(' ')} is a better clone${b.why?` (${b.why})`:''}`,'bad');const o2=op(m,b.h,b.f);if(o2) line(o2,`A better clone than ${r.f}${b.why?` (${b.why})`:''}`,'good');}});}
     if(m.type==='review') revItems(m).forEach(it=>{const o=op(m,it.h,it.f);if(!o) return;const v=it.verdict?vLabel(it.verdict):'';const sc=it.r?`${fmt(+it.r)}/${it.scale||10}`:'';
       if(v||sc) line(o,[v,sc].filter(Boolean).join(' · '),['worth','hit'].includes(it.verdict)?'good':['miss','over'].includes(it.verdict)?'bad':'');cvL(o,it);quote(o,it);
       if(it.cf&&['clone','alt','insp'].includes(it.rel||'clone')) famLink(it.ch,it.cf,it.h,it.f,'mem');});
@@ -5668,7 +5707,7 @@ SCREENS.settings=()=>{
     ${D.sample?`<button class="prow danger" data-act="clearSample"><span class="t"><b>Remove sample collection</b><small>Start with an empty shelf</small></span></button>`:`<button class="prow" data-act="loadSample"><span class="t"><b>Load sample collection</b><small>Replaces what\u2019s here</small></span></button>`}
     <button class="prow danger" data-act="eraseAll"><span class="t"><b>Erase all data</b></span></button>
   </div>
-  <p class="sub" style="text-align:center;margin-top:18px">Version 2.1${window.NATIVE?', Android app':''}, works offline</p>`;
+  <p class="sub" style="text-align:center;margin-top:18px">Version 2.2${window.NATIVE?', Android app':''}, works offline</p>`;
 };
 
 /* ---------- FORM (add / edit) ---------- */
@@ -6721,6 +6760,13 @@ const A={
   memHv:el=>{S.mem.hv=S.mem.hv===el.dataset.v?'':el.dataset.v;memRer();},
   memPick:el=>{const v=el.dataset.v==='og'?'og':+el.dataset.v;S.mem.pick=S.mem.pick===v?null:v;memRer();},
   memRowSet:el=>{const p=el.dataset.p,cur=memGet(S.mem,p);memSet(S.mem,p,cur===el.dataset.v?'':el.dataset.v);memRer();},
+  memOccNew:el=>{S.mem._oa=S.mem._oa===el.dataset.p?null:el.dataset.p;memRer(S.mem._oa?'#moa_in':null);},
+  memOccGo:el=>{const i=document.getElementById('moa_in'),v=(i&&i.value||'').trim().replace(/^./,c=>c.toUpperCase());if(!v){S.mem._oa=null;memRer();return;}
+    const L=D.settings.memOcc||(D.settings.memOcc=[]);if(!occMain().some(x=>same(x,v))&&!L.some(x=>same(x,v))) L.push(v);const p=el.dataset.p+'.oc',cur=(memGet(S.mem,p)||[]).slice();if(!cur.some(x=>same(x,v))) cur.push(v);memSet(S.mem,p,cur);S.mem._oa=null;save();memRer();},
+  memNoteAdd:el=>{const p=el.dataset.p+'.more',M=(memGet(S.mem,p)||[]).slice();M.push('');memSet(S.mem,p,M);memRer(`#layer [data-p="${el.dataset.p}.more.${M.length-1}"]`);},
+  memNoteDel:el=>{const p=el.dataset.p+'.more',M=(memGet(S.mem,p)||[]).slice();M.splice(+el.dataset.i,1);memSet(S.mem,p,M);memRer();},
+  memBcOff:el=>{memSet(S.mem,el.dataset.p+'.bc',{});memSet(S.mem,el.dataset.p+'.bcOn',false);memRer();},
+  memRowArr:el=>{const p=el.dataset.p,v=el.dataset.v,cur=(memGet(S.mem,p)||[]).filter(x=>x!=='All year'),had=(memGet(S.mem,p)||[]).some(x=>same(x,v));memSet(S.mem,p,v==='All year'?(had?[]:['All year']):had?cur.filter(x=>!same(x,v)):[...cur,v]);memRer();},
   memRowTog:el=>{const p=el.dataset.p;memSet(S.mem,p,!memGet(S.mem,p));memRer();},
   memTagTog:el=>{const p=el.dataset.p;let a=memGet(S.mem,p);if(!Array.isArray(a)){a=[];memSet(S.mem,p,a);}const i=a.indexOf(el.dataset.v);i<0?a.push(el.dataset.v):a.splice(i,1);el.classList.toggle('on',i<0);},
   memToCmp:el=>{const m=S.mem,it=revItems(m)[+el.dataset.i];if(!it) return;const base={id:m.id,who:m.who,title:m.title,link:m.link,date:m.date,type:'clonewar',ogIn:true};
@@ -7046,7 +7092,7 @@ const CH={
   hSort:el=>{S.ui.hS=el.value;render();},
   memMfK:el=>{if(S.mem) S.mem._mfK=el.value;},
   mfKind:el=>{const f=memFields().find(x=>x.id===el.dataset.id);if(f){f.k=el.value;save();render(0);}},
-  memWhoCh:()=>{if(S.mem&&memVsApplies(S.mem)&&!S.mem.vset) memRer();},
+  memWhoCh:()=>{if(S.mem&&memVsApplies(S.mem)&&!S.mem.vset) setTimeout(()=>{if(S.mem) memRer();},0);},
   catRepl:el=>{if(S.catImp) S.catImp.repl=el.checked;},
   dkeSlot:el=>{const m=dockMain().slice(),i=+el.dataset.i,v=el.value,j=m.indexOf(v);if(j>=0) m[j]=m[i];m[i]=v;D.settings.dockMain=m;save();const y=scrollY;render();scrollTo(0,y);renderLayer();},
   dkeFab:el=>{D.settings.dockFab=el.checked;save();const y=scrollY;render();scrollTo(0,y);},

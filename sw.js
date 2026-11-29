@@ -1,5 +1,5 @@
 // Sillage service worker: keeps the app usable with no internet.
-const VERSION = 'sillage-v2.1';
+const VERSION = 'sillage-v2.2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
