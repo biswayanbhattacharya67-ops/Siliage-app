@@ -973,7 +973,7 @@ button.bud{all:unset;box-sizing:border-box;display:block;width:100%;cursor:point
 .mih>span{white-space:nowrap}.mih select.inp.mrk{flex:none;width:auto;min-width:0;height:32px;min-height:32px;padding:0 30px 0 12px;font-size:12.5px;font-weight:600;border-radius:10px;background-position:right 9px center;background-size:14px}
 .mrsc{flex:none;align-self:center;font-size:17px;font-weight:700;margin-left:8px}.mrsc small{font-size:11px;color:var(--muted);font-weight:500}.mhn{margin-top:10px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;padding:10px 12px;border-radius:12px;background:var(--page)}
 .mfr{display:flex;flex-wrap:wrap;gap:8px}
-.mfg{flex:1 1 100%;display:flex;flex-direction:column;gap:3px}.mfg.half{flex:1 1 calc(50% - 4px);min-width:0}
+.mfg{flex:1 1 100%;display:flex;flex-direction:column;gap:3px;min-width:0;position:relative}.mfg:focus-within{z-index:31}.mrow:focus-within,.mcard:focus-within{position:relative;z-index:31}.mfr{min-width:0;max-width:100%}.mwhen .chips.scroll{max-width:100%}.sbody{overflow-x:hidden}.mfg.half{flex:1 1 calc(50% - 4px);min-width:0}
 .mfg label{font-size:11px;color:var(--muted)}.mfg .inp{background:var(--card)}
 .mgrp{border:1px solid var(--line);border-radius:18px;padding:10px;margin-top:10px}
 .mgh2{display:flex;gap:8px;align-items:center}.mgh2 .inp{flex:1;font-weight:600}.mgh2 .ib{width:40px;height:40px;flex:none}
@@ -1379,7 +1379,7 @@ body.dkhide .dock{translate:0 calc(100% + 30px)}body.dkhide .wearb.fab{translate
 .dock.swiping,.dock.swipeok{transition:none!important}
 .dktip{position:absolute;left:50%;top:-40px;translate:-50% 0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.08);animation:dkpop .3s ease-out .6s both}
 .dktip svg{width:14px;height:14px;fill:none;stroke:var(--tan);stroke-width:2}body.dkhide .dktip,.dock.dkopen .dktip{display:none}
-.mwhen .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px -2px 8px;padding:2px}.mwhen .chips.scroll::-webkit-scrollbar{display:none}.mwhen .chip{flex:none;padding:6px 11px;font-size:13px}.mwhen label+.chips{margin-top:4px}
+.mwhen .chips.scroll{flex-wrap:wrap;overflow:visible;gap:6px;margin:2px 0 8px;padding:0}.mwhen .chips.scroll::-webkit-scrollbar{display:none}.mwhen .chip{flex:none;padding:6px 11px;font-size:13px}.mwhen label+.chips{margin-top:4px}
 .mwh{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tan);margin-top:2px;font-style:normal}.mwh svg{fill:none;stroke:currentColor;stroke-width:2;flex:none}
 .memo .chip.emo{display:inline-flex;align-items:center;gap:5px}.memo .chip.emo span{font-size:16px;line-height:1}
 .chip.add{border-style:dashed;color:var(--tan);flex:none}.moa{display:flex;gap:8px;margin:2px 0 8px}.moa .inp{flex:1;min-width:0}
@@ -1629,7 +1629,7 @@ textarea.inp{resize:none;min-height:70px;line-height:1.4}
 .ac{list-style:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.25);overflow:hidden}
 .ac li{padding:10px 12px;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 .ac li+li{border-top:1px solid var(--line)}
-.ac li small{color:var(--muted);font-size:12px;white-space:nowrap}
+.ac li small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}.ac li .acm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac li:hover,.ac li.act{background:var(--page)}
 .ac li b{font-weight:700;color:var(--tan)}
 .ac .from{padding:7px 12px;font-size:11.5px;color:var(--muted);background:var(--page);cursor:default}
@@ -2094,7 +2094,7 @@ function levelWatch(){ // runs on every save: tells you once when a bottle drops
     else if(was/f.size>=0.1&&f.left/f.size<0.1){const L=levelOf(f);setTimeout(()=>{toast(`${f.name} is running low: about ${L.wl} wear${L.wl===1?'':'s'} left.`);haptic('medium');},400);}}
 }
 function flushSave(){if(!saveTimer||!D) return;clearTimeout(saveTimer);saveTimer=null;try{window.storage&&window.storage.set(KEY,JSON.stringify(D),false);}catch(e){}}
-function save(){try{uhRecord();}catch(e){}dataVer++;try{levelWatch();}catch(e){}try{scheduleNotifs();}catch(e){}const newAch=checkAch(false);if(newAch.length) setTimeout(()=>celebrate(newAch),350);clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{
+function save(){try{(D.fragrances||[]).forEach(x=>{if(x&&x._kc) delete x._kc;});(D.wishlist||[]).forEach(x=>{if(x&&x._kc) delete x._kc;});const dk=o=>{if(Array.isArray(o)) o.forEach(dk);else if(o&&typeof o==='object'){if('_kc' in o) delete o._kc;Object.values(o).forEach(v=>{if(v&&typeof v==='object') dk(v);});}};dk(D.memory||[]);}catch(_){}try{uhRecord();}catch(e){}dataVer++;try{levelWatch();}catch(e){}try{scheduleNotifs();}catch(e){}const newAch=checkAch(false);if(newAch.length) setTimeout(()=>celebrate(newAch),350);clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{
   try{ if(!window.storage) throw 0; await window.storage.set(KEY,JSON.stringify(D),false);}catch(e){STORAGE_OK=false;}
 },250);}
 async function savePhoto(id,data){photoCache[id]=data;try{await window.storage.set('photo:'+id,data,false);}catch(e){}}
@@ -2143,7 +2143,7 @@ function normalizeData(d){
     if(m.type==='top'||m.type==='house'){m.themes=arr(m.themes);m.ntags=arr(m.ntags);m.hm=(Array.isArray(m.hm)?m.hm:[]).map(row);m.rows=(Array.isArray(m.rows)?m.rows:[]).map(row);}
     if(m.type==='top'){if(!['ranked','unranked','tiers'].includes(m.shape)) m.shape='ranked';m.tiers=Array.isArray(m.tiers)&&m.tiers.length?m.tiers.map(x=>str(x)||'Tier'):['S','A','B','C'];m.secs=arr(m.secs);m.of=m.of==='houses'?'houses':'perfumes';m.rows.forEach(r=>{r.tier=Math.max(0,Math.min(m.tiers.length-1,Math.round(+r.tier||0)));});}
     if(m.type==='house'){if(!['ranked','reviewed','set'].includes(m.shape)) m.shape='ranked';m.house=str(m.house);m.note=str(m.note);m.line=str(m.line);m.soon=(Array.isArray(m.soon)?m.soon:[]).map(row);}
-    const fixR=it=>{if(!it||typeof it!=='object') return;['se','oc','more'].forEach(k=>{if(it[k]!=null) it[k]=arr(it[k]).filter(x=>typeof x==='string');});if(it.bc!=null&&(typeof it.bc!=='object'||Array.isArray(it.bc))) it.bc={};if(it.emo&&!['no','meh','ok','nice','must'].includes(it.emo)) it.emo='';};
+    const fixR=it=>{if(!it||typeof it!=='object') return;delete it._kc;['se','oc','more'].forEach(k=>{if(it[k]!=null) it[k]=arr(it[k]).filter(x=>typeof x==='string');});if(it.bc!=null&&(typeof it.bc!=='object'||Array.isArray(it.bc))) it.bc={};if(it.emo&&!['no','meh','ok','nice','must'].includes(it.emo)) it.emo='';};
     [m.items,m.rows,m.hm,m.parts,m.og&&[m.og],...(m.houses||[]).map(g=>g&&g.items)].forEach(L=>Array.isArray(L)&&L.forEach(fixR));
     if(m.type==='review') m.items.forEach(it=>{it.tags=arr(it.tags);if(it.tags.length){const SEA=['Spring','Summer','Fall','Autumn','Winter','Monsoon','All year'];it.se=arr(it.se);it.oc=arr(it.oc);it.tags.forEach(t=>{const v=t==='Date night'?'Date':t==='Autumn'?'Fall':t;const k=SEA.includes(v)?'se':'oc';if(!it[k].includes(v)) it[k].push(v);});it.tags=[];}});
   });
@@ -3471,11 +3471,35 @@ function memBetterFields(r,path,id){const b=r.bc||{},on=r.bcOn||b.f||b.h;
   return `<div class="mfg mbc"><label>Better clone by another house <button class="lnk" data-act="memBcOff" data-p="${path}">Remove</button></label>
     <div class="mbcg"><div class="mfg">${f('h','House','house',`id="${id}_bch"`)}</div><div class="mfg">${f('f','Fragrance','name',`data-house="${id}_bch"`)}</div></div>
     ${f('why','Why is it better? (optional)')}</div>`;}
+function memMoreNotes(r,path){const M=Array.isArray(r.more)?r.more:[];return M.map((t,i)=>`<div class="mnote2"><input class="inp" data-in="memIn" data-p="${path}.more.${i}" value="${esc(t||'')}" placeholder="Another note" autocomplete="off"><button class="ib sm" data-act="memNoteDel" data-p="${path}" data-i="${i}" aria-label="Remove this note">${I.close}</button></div>`).join('')+`<button class="more mnadd" data-act="memNoteAdd" data-p="${path}">+ Add another note</button>`;}
 function memNotesFields(r,path,fld){const M=Array.isArray(r.more)?r.more:[];
   return `<div class="mfg"><label>Note</label>${fld('note','Optional note')}${M.map((t,i)=>`<div class="mnote2"><input class="inp" data-in="memIn" data-p="${path}.more.${i}" value="${esc(t||'')}" placeholder="Another note" autocomplete="off"><button class="ib sm" data-act="memNoteDel" data-p="${path}" data-i="${i}" aria-label="Remove this note">${I.close}</button></div>`).join('')}
     <button class="more mnadd" data-act="memNoteAdd" data-p="${path}">+ Add another note</button></div>`;}
 function memNotesOf(r){return [r.note,...(Array.isArray(r.more)?r.more:[])].map(t=>String(t||'').trim()).filter(Boolean);}
 function memExtra(r){const e=emoOf(r.emo),b=r.bc||{};return `${e?`<span class="memob">${e[1]} ${e[2]}</span>`:''}${b.f?`<span class="mbcl">Better clone: <b>${esc([b.h,b.f].filter(Boolean).join(' '))}</b>${b.why?` · ${esc(b.why)}`:''}</span>`:''}`;}
+let KC=null,KCv=-1;
+function kcIndex(){if(KC&&KCv===dataVer) return KC;const M=new Map(),T=v=>String(v||'').trim();
+  const add=(h,f,oh,of,src)=>{h=T(h);f=T(f);oh=T(oh);of=T(of);if(!f||!of||(same(f,of)&&same(h,oh))) return;const k=fKey(f);if(!M.has(k)) M.set(k,[]);M.get(k).push({h,f,oh,of,src});};
+  F().forEach(x=>{if(x.isClone) add(x.house,x.name,x.origHouse,x.origName,'shelf');});
+  (D.wishlist||[]).forEach(w=>{if(w&&w.isClone) add(w.house,w.name,w.origHouse,w.origName,'wishlist');});
+  memList().forEach(m=>{let R=[];try{R=memRows(m);}catch(_){}const og=R.find(x=>x.tag==='OG');R.forEach(r=>{if(r.cf) add(r.h,r.f,r.ch,r.cf,'memory');else if(og&&r!==og&&og.f) add(r.h,r.f,og.h,og.f,'memory');});});
+  Object.values(D.houseInfo||{}).forEach(inf=>(inf&&inf.cat||[]).forEach(it=>{if(it&&it.on) add(it.h,it.f,it.oh,it.on,'catalogue');}));
+  KC=M;KCv=dataVer;return M;}
+function knownClone(h,f){const L=kcIndex().get(fKey(f||''))||[];if(!L.length) return null;h=String(h||'').trim();
+  const C=h?L.filter(x=>x.h&&hKey(x.h)===hKey(h)):L;if(!C.length) return null;if(!h&&new Set(C.map(x=>hKey(x.h))).size>1) return null;
+  const best=C.find(x=>x.oh)||C[0];return {h:best.h,oh:best.oh,of:best.of,src:best.src};}
+function kcNote(k){toast(`Clone of ${[k.oh,k.of].filter(Boolean).join(' ')} filled in from your ${k.src}.`);}
+function kcTry(el){if(!el||!el.id) return;const v=el.value.trim();if(!v) return;
+  if(el.id==='fName'&&S.form){const F2=S.form;if(F2._kcSkip===v) return;const hEl=$('#fHouse'),k=knownClone(hEl?hEl.value:F2.house,v),auto=F2._kc&&same(F2.origName||'',F2._kc.of)&&same(F2.origHouse||'',F2._kc.oh);if(!k){if(auto){F2.origHouse='';F2.origName='';F2.isClone=false;F2._kc=null;const sw=document.querySelector('[data-act="fClone"]');if(sw) sw.setAttribute('aria-checked','false');const cb=$('#cloneBox');if(cb) cb.hidden=true;const a=$('#fOH'),b=$('#fON');if(a) a.value='';if(b) b.value='';try{updateHT('form');updateOrigNote();updateDup();}catch(_){}}return;}if((F2.origName||'').trim()&&!auto) return;if(auto&&same(F2._kc.of,k.of)&&same(F2._kc.oh,k.oh)) return;
+    if(hEl&&!hEl.value.trim()&&k.h){hEl.value=k.h;F2.house=k.h;hEl.dispatchEvent(new Event('input',{bubbles:true}));}
+    F2.isClone=true;F2.origHouse=k.oh;F2.origName=k.of;F2._kc={oh:k.oh,of:k.of};const sw=document.querySelector('[data-act="fClone"]');if(sw) sw.setAttribute('aria-checked','true');const cb=$('#cloneBox');if(cb) cb.hidden=false;const a=$('#fOH'),b=$('#fON');if(a) a.value=k.oh;if(b) b.value=k.of;try{updateHT('form');updateOrigNote();updateDup();}catch(_){}kcNote(k);return;}
+  if(el.id==='wN'&&S.wishSheet){const W=S.wishSheet,hEl=$('#wH'),k=knownClone(hEl?hEl.value:W.house,v),auto=W._kc&&same(W.origName||'',W._kc.of)&&same(W.origHouse||'',W._kc.oh),rr=()=>{const ss=el.selectionStart,sb=document.querySelector('#layer .sbody'),y=sb?sb.scrollTop:0;renderLayer();const sb2=document.querySelector('#layer .sbody');if(sb2) sb2.scrollTop=y;const n=$('#wN');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(ss,ss);}catch(_){}}};if(!k){if(auto){W.origHouse='';W.origName='';W.isClone=false;W._kc=null;rr();}return;}if((W.origName||'').trim()&&!auto) return;if(auto&&same(W._kc.of,k.of)&&same(W._kc.oh,k.oh)) return;
+    if(hEl&&!hEl.value.trim()&&k.h){hEl.value=k.h;W.house=k.h;}W.isClone=true;W.origHouse=k.oh;W.origName=k.of;W._kc={oh:k.oh,of:k.of};rr();kcNote(k);return;}
+  const p=el.dataset.p;if(S.mem&&p&&/\.f$/.test(p)&&el.closest('#layer')){const base=p.slice(0,-2),r=memGet(S.mem,base);if(!r||typeof r!=='object'||!document.querySelector(`#layer [data-p="${base}.cf"]`)) return;
+    const hi=el.dataset.house&&document.getElementById(el.dataset.house),k=knownClone(hi?hi.value:(r.h||''),v),auto=r._kc&&same(r.cf||'',r._kc.of)&&same(r.ch||'',r._kc.oh);if(!k){if(auto){memSet(S.mem,base+'.ch','');memSet(S.mem,base+'.cf','');memSet(S.mem,base+'._kc',null);memRer();}return;}if((r.cf||'').trim()&&!auto) return;if(auto&&same(r._kc.of,k.of)&&same(r._kc.oh,k.oh)) return;
+    if(!(r.h||'').trim()&&k.h&&document.querySelector(`#layer [data-p="${base}.h"]`)) memSet(S.mem,base+'.h',k.h);memSet(S.mem,base+'.ch',k.oh);memSet(S.mem,base+'.cf',k.of);memSet(S.mem,base+'._kc',{oh:k.oh,of:k.of});memRer();kcNote(k);}}
+(function(){let t=null;const go=e=>{const el=e.target;if(!el||!el.matches||!el.matches('input[data-ac="name"]')) return;clearTimeout(t);t=setTimeout(()=>{try{kcTry(el);}catch(x){}},e.type==='change'?0:450);};
+  document.addEventListener('input',go,true);document.addEventListener('change',go,true);})();
 function memWhen(r){const A2=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];const a=[A2(r.se).join(', '),A2(r.oc).join(', ')].filter(Boolean);return a.length?`<span class="mwh">${I.sun?I.sun.replace('<svg','<svg width="12" height="12"'):''}${esc(a.join(' · '))}</span>`:'';}
 function memThemeBlock(m,kind){const on=m.themes||[];const groups=kind==='house'?THEME_G.filter(g=>g[0]!=='Other'):THEME_G;
   return `<span class="flbl" style="margin-top:14px">What's it about? <small>Optional</small></span>
@@ -3608,14 +3632,14 @@ function memEdHtml(){
   let body='';
   if(m.type==='sale'){
     body=`${memPasteBox(m)}${(m.houses||[]).map((g,gi)=>`<div class="mgrp"><div class="mgh2"><input class="inp" id="mh_${gi}" data-in="memIn" data-p="houses.${gi}.h" data-ac="house" data-all="1" value="${esc(g.h||'')}" placeholder="House name" autocomplete="off"><button class="ib" data-act="memRm" data-p="houses" data-i="${gi}" aria-label="Remove house">${I.close}</button></div>
-      ${g.items.map((r,ri)=>`<div class="mitem"><div class="mih"><span>Fragrance ${ri+1}</span>${rm(`houses.${gi}.items`,ri)}</div>${memRowFields(r,`houses.${gi}.items.${ri}`,{noHouse:true,clone:true,noNote:true,houseId:'mh_'+gi})}</div>`).join('')}
+      ${g.items.map((r,ri)=>`<div class="mitem"><div class="mih"><span>Fragrance ${ri+1}</span>${rm(`houses.${gi}.items`,ri)}</div>${memRowFields(r,`houses.${gi}.items.${ri}`,{noHouse:true,clone:true,houseId:'mh_'+gi})}</div>`).join('')}
       <button class="more" data-act="memAddRow" data-p="houses.${gi}.items">+ Add fragrance</button></div>`).join('')}
       <button class="btn full sgadd" data-act="memAddHouse">${plus}Add house</button>`;
   } else if(m.type==='clonewar'){
     const mode=m.mode||'war',P=m.parts||[],ogPart=mode!=='vs'&&m.ogIn!==false;
     body=`${seg(CMP_MODES,mode,'memCmode')}<p class="mhint2">${CMP_HINT[mode]}</p>
       ${mode==='war'?`<div class="tg"><div><b>Original tested in the video?</b><small>${m.ogIn!==false?'Yes, it takes part':'No, it only says what they clone'}</small></div><button class="sw" role="switch" aria-checked="${m.ogIn!==false}" data-act="memToggle" data-k="ogIn" aria-label="Original tested in the video"></button></div>`:''}
-      ${mode!=='vs'?`<span class="flbl" style="margin-top:12px">${mode==='alt'?'Alternatives to':m.ogIn===false?'Clones of':'Original'}</span>${memRowFields(m.og,'og',{noNote:true,price:ogPart||mode==='alt'})}`:''}
+      ${mode!=='vs'?`<span class="flbl" style="margin-top:12px">${mode==='alt'?'Alternatives to':m.ogIn===false?'Clones of':'Original'}</span>${memRowFields(m.og,'og',{price:ogPart||mode==='alt'})}`:''}
       ${memPasteBox(m)}
       ${mode==='cvo'?'':memSelBtn(m,P.length)+num('parts',P.length,mode==='alt'?'Alternatives':mode==='vs'?'Scents':'Clones')}
       ${P.map((r,i)=>`<div class="mitem"><div class="mih">${mode==='cvo'?'':memCtl(m,'parts',i)}<span>${mode==='alt'?'#'+(i+1):mode==='cvo'?'The clone':(mode==='vs'?'Scent ':'Clone ')+String.fromCharCode(65+i)}</span>${m.ranked&&(mode==='war'||mode==='vs')?`<select class="inp mrk" data-ch="memRank" data-i="${i}">${P.map((_,k)=>`<option value="${k+1}" ${+r.rank===k+1?'selected':''}>Rank ${k+1}</option>`).join('')}</select>`:''}</div>${memRowFields(r,`parts.${i}`,{role:mode==='vs',origin:true,price:true,close:mode!=='vs'})}</div>`).join('')}
@@ -3674,7 +3698,7 @@ function memEdHtml(){
 
       <span class="flbl" style="margin-top:12px">Notes they mentioned</span>
       <div class="chips">${(it.notes||[]).map((n,i)=>`<span class="ntag mine">${esc(n)}<button data-act="memNoteRm" data-ii="${ii}" data-i="${i}" aria-label="Remove ${esc(n)}">${I.close}</button></span>`).join('')}<input class="tagin" id="memNoteIn${ii}" data-memnote="${ii}" placeholder="+ Add" aria-label="Add a note"></div>
-      <div class="field"><label for="memRN${ii}">Note</label><textarea class="inp" id="memRN${ii}" rows="2" data-in="memIn" data-p="items.${ii}.note" placeholder="What did they say?">${esc(it.note||'')}</textarea></div></div>`).join('')}
+      <div class="field"><label for="memRN${ii}">Note</label><textarea class="inp" id="memRN${ii}" rows="2" data-in="memIn" data-p="items.${ii}.note" placeholder="What did they say?">${esc(it.note||'')}</textarea>${memMoreNotes(it,`items.${ii}`)}</div></div>`).join('')}
       <button class="btn full sgadd" data-act="memAddRev">${plus}Add another perfume</button>`;
   }
   const known=[...new Set(memList().map(x=>x.who).filter(Boolean))];
@@ -5707,7 +5731,7 @@ SCREENS.settings=()=>{
     ${D.sample?`<button class="prow danger" data-act="clearSample"><span class="t"><b>Remove sample collection</b><small>Start with an empty shelf</small></span></button>`:`<button class="prow" data-act="loadSample"><span class="t"><b>Load sample collection</b><small>Replaces what\u2019s here</small></span></button>`}
     <button class="prow danger" data-act="eraseAll"><span class="t"><b>Erase all data</b></span></button>
   </div>
-  <p class="sub" style="text-align:center;margin-top:18px">Version 2.2${window.NATIVE?', Android app':''}, works offline</p>`;
+  <p class="sub" style="text-align:center;margin-top:18px">Version 2.3${window.NATIVE?', Android app':''}, works offline</p>`;
 };
 
 /* ---------- FORM (add / edit) ---------- */
@@ -5730,8 +5754,8 @@ SCREENS.form=()=>{
   </div>
 
   <section class="sec"><h2>The basics</h2>
-    <div class="field"><label for="fHouse">House</label><input class="inp" id="fHouse" data-in="fText" data-k="house" data-ac="house" value="${esc(f.house)}" placeholder="e.g. Lattafa" autocomplete="off"></div>
-    <div class="field"><label for="fName">Fragrance name</label><input class="inp" id="fName" data-in="fText" data-k="name" data-ac="name" data-house="fHouse" value="${esc(f.name)}" placeholder="e.g. Khamrah" autocomplete="off"></div>
+    <div class="field"><label for="fHouse">House</label><input class="inp" id="fHouse" data-in="fText" data-k="house" data-all="1" data-ac="house" value="${esc(f.house)}" placeholder="e.g. Lattafa" autocomplete="off"></div>
+    <div class="field"><label for="fName">Fragrance name</label><input class="inp" id="fName" data-in="fText" data-k="name" data-all="1" data-ac="name" data-house="fHouse" value="${esc(f.name)}" placeholder="e.g. Khamrah" autocomplete="off"></div>
     <div id="dupNote"></div>
     <div class="field"><span class="flbl">Concentration</span><div class="seg">${['EDT','EDP','Parfum','Extrait','Other'].map(c=>`<button class="${f.conc===c?'on':''}" data-act="fSeg" data-k="conc" data-v="${c}">${c}</button>`).join('')}</div></div>
   </section>
@@ -6153,7 +6177,7 @@ function wishSheetHtml(){
 function acSource(inp,q){
   const kind=inp.dataset.ac; const all=inp.dataset.all;
   const shelf=(kind==='shelf'?wearPool():F()).map(f=>[f.house,f.name,f.id]);
-  const extra=all?[...D.wishlist.map(w=>[w.house,w.name]),...F().filter(f=>f.isClone).map(f=>[f.origHouse,f.origName]),...(D.memory||[]).flatMap(m=>memRows(m).flatMap(r=>[[r.h||m.house,r.f],[r.ch,r.cf]]))]:[];
+  const extra=all?[...D.wishlist.map(w=>[w.house,w.name]),...F().filter(f=>f.isClone).map(f=>[f.origHouse,f.origName]),...D.wishlist.filter(w=>w.isClone).map(w=>[w.origHouse,w.origName]),...(D.memory||[]).flatMap(m=>memRows(m).flatMap(r=>[[r.h||m.house,r.f],[r.ch,r.cf],...(r.bc&&r.bc.f?[[r.bc.h,r.bc.f]]:[])])),...Object.values(D.houseInfo||{}).flatMap(inf=>(inf&&inf.cat||[]).flatMap(it=>[[it.h,it.f],...(it.on?[[it.oh,it.on]]:[])]))]:[];
   const rows=[...shelf,...extra].filter(r=>r[0]||r[1]);
   if(kind==='house'){
     const hs={};rows.forEach(r=>{if(r[0]){const k=norm(r[0]);hs[k]=hs[k]||{h:r[0],n:0};hs[k].n+=(r[2]?1:0);}});KNOWN_HOUSES.forEach(h=>{const k=norm(h);if(!hs[k]) hs[k]={h,n:0};});
@@ -6178,9 +6202,10 @@ function acOpen(inp){
   const list=acSource(inp,q).slice(0,5); if(!list.length) return;
   AC={inp,list,act:-1};
   const ul=document.createElement('ul');ul.className='ac';ul.setAttribute('role','listbox');
-  ul.innerHTML=`<li class="from">From your ${inp.dataset.all?'collection and wishlist':'shelf'}</li>`+list.map((s,i)=>`<li role="option" data-i="${i}" class="${s.guess?'acg':''}">${s.guess?esc(s.main):hl(s.main,q)}<small>${esc(s.side)}</small></li>`).join('');
+  ul.innerHTML=`<li class="from">From your ${inp.dataset.all?'perfumes, wishlist, memory and catalogues':'shelf'}</li>`+list.map((s,i)=>`<li role="option" data-i="${i}" class="${s.guess?'acg':''}"><span class="acm">${s.guess?esc(s.main):hl(s.main,q)}</span><small>${esc(s.side)}</small></li>`).join('');
   ul.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();acChoose(+li.dataset.i);}});
   inp.parentElement.appendChild(ul);
+  try{const sb=inp.closest('.sbody');if(sb){const r=ul.getBoundingClientRect(),R=sb.getBoundingClientRect();if(r.bottom>R.bottom-8) sb.scrollBy({top:Math.min(r.bottom-R.bottom+16,r.top-R.top-60),behavior:'smooth'});}}catch(_){}
 }
 function acChoose(i){
   const {inp,list}=AC; const p=list[i].pick; const kind=inp.dataset.ac;if(list[i].guess){try{guessLearn(kind==='house'?'house':'name',inp.value,kind==='house'?p.house:p.name);}catch(x){}}
